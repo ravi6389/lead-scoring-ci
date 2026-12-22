@@ -8,8 +8,21 @@ import joblib
 
 TARGET = "converted"
 
+REQUIRED_COLUMNS = [
+    "company_size", "pages_viewed", "emails_opened",
+    "demo_requested", "days_since_first_touch", TARGET,
+]
+
+
+def validate_columns(df):
+    """Fails loudly if the incoming data is missing a column we rely on."""
+    missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
+    return df
+
 def main():
-    df = pd.read_csv("data/leads.csv")
+    df = validate_columns(pd.read_csv("data/leads.csv"))
     X = df.drop(columns=[TARGET])
     y = df[TARGET]
 
